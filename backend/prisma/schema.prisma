@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UdhaarDirection {
+  lent
+  borrowed
+}
+
+enum UdhaarStatus {
+  unconfirmed
+  confirmed
+  settled
+  disputed
+}
+
+enum ConfirmationStatus {
+  sent
+  delivered
+  responded_yes
+  responded_no
+  expired
+}
+
+enum PromiseStatus {
+  pending
+  due_soon
+  overdue
+  kept
+  broken
+}
+
+enum ReviewStatus {
+  pending
+  confirmed
+  edited
+  rejected
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  phone        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  contacts      Contact[]
+  messages      Message[]
+  udhaarRecords UdhaarRecord[]
+  promises      Promise[]
+  expenses      Expense[]
+  customTabs    CustomTab[]
+  reviewQueue   ReviewQueue[]
+
+  @@map("users")
+}
+
+model Contact {
+  id               String  @id @default(uuid()) @db.Uuid
+  userId           String  @map("user_id") @db.Uuid
+  name             String
+  phone            String?
+  relationshipType String? @map("relationship_type")
+  promiseKeptScore Float?  @map("promise_kept_score")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  udhaarRecords UdhaarRecord[]
+  promises      Promise[]
+
+  @@map("contacts")
+}
+
+model Message {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  rawText   String   @map("raw_text")
+  inputType String   @map("input_type")
+  audioUrl  String?  @map("audio_url")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  udhaarRecords UdhaarRecord[]
+  promises      Promise[]
+  expenses      Expense[]
+  reviewQueue   ReviewQueue[]
+
+  @@map("messages")
+}
+
+model UdhaarRecord {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @map("user_id") @db.Uuid
+  contactId       String          @map("contact_id") @db.Uuid
+  sourceMessageId String          @map("source_message_id") @db.Uuid
+  amount          Decimal         @db.Decimal(12, 2)
+  direction       UdhaarDirection
+  txnDate         DateTime        @map("txn_date") @db.Date
+  status          UdhaarStatus    @default(unconfirmed)
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact       Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  sourceMessage Message        @relation(fields: [sourceMessageId], references: [id], onDelete: Restrict)
+  confirmations Confirmation[]
+  promises      Promise[]
+
+  @@map("udhaar_records")
+}
+
+model Confirmation {
+  id           String             @id @default(uuid()) @db.Uuid
+  udhaarId     String             @map("udhaar_id") @db.Uuid
+  confirmToken String             @unique @map("confirm_token")
+  channel      String
+  status       ConfirmationStatus @default(sent)
+  sentAt       DateTime           @default(now()) @map("sent_at")
+  respondedAt  DateTime?          @map("responded_at")
+
+  udhaar UdhaarRecord @relation(fields: [udhaarId], references: [id], onDelete: Cascade)
+
+  @@map("confirmations")
+}
+
+model Promise {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  contactId       String?       @map("contact_id") @db.Uuid
+  udhaarId        String?       @map("udhaar_id") @db.Uuid
+  sourceMessageId String        @map("source_message_id") @db.Uuid
+  description     String
+  dueDate         DateTime      @map("due_date") @db.Date
+  status          PromiseStatus @default(pending)
+  escalationStep  Int           @default(0) @map("escalation_step")
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact       Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  udhaar        UdhaarRecord? @relation(fields: [udhaarId], references: [id], onDelete: SetNull)
+  sourceMessage Message       @relation(fields: [sourceMessageId], references: [id], onDelete: Restrict)
+
+  @@map("promises")
+}
+
+model Expense {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  sourceMessageId String   @map("source_message_id") @db.Uuid
+  item            String
+  amount          Decimal  @db.Decimal(12, 2)
+  category        String?
+  txnDate         DateTime @map("txn_date") @db.Date
+
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceMessage Message @relation(fields: [sourceMessageId], references: [id], onDelete: Restrict)
+
+  @@map("expenses")
+}
+
+model CustomTab {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  name             String
+  schemaDefinition Json     @map("schema_definition")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("custom_tabs")
+}
+
+model ReviewQueue {
+  id                 String       @id @default(uuid()) @db.Uuid
+  userId             String       @map("user_id") @db.Uuid
+  sourceMessageId    String       @map("source_message_id") @db.Uuid
+  proposedExtraction Json         @map("proposed_extraction")
+  confidence         Float
+  status             ReviewStatus @default(pending)
+
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceMessage Message @relation(fields: [sourceMessageId], references: [id], onDelete: Restrict)
+
+  @@map("review_queue")
+}
