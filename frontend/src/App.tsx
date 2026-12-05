@@ -1,11 +1,11 @@
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { ChatPage } from './pages/ChatPage';
 import {
-  ChatPage,
   ExpensesPage,
   PromisesPage,
   ReviewInboxPage,
-  UdhaarPage,
 } from './pages/Placeholders';
+import { UdhaarPage } from './pages/UdhaarPage';
 
 const navItems = [
   { to: '/', label: 'Chat', end: true },

@@ -6,6 +6,7 @@
   --color-accent-marigold: #E0A526;
   --color-surface: #FFFFFF;
   --color-border-faint: #E4DCC8;
+  --color-agent-tint: rgba(15, 107, 92, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +18,7 @@
     --color-accent-marigold: #F0B93E;
     --color-surface: #342F29;
     --color-border-faint: #4A4337;
+    --color-agent-tint: rgba(28, 138, 116, 0.14);
   }
 }
 
@@ -86,6 +88,8 @@ body {
   width: 100%;
   margin: 1.5rem auto;
   padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .page-card {
@@ -103,4 +107,249 @@ body {
 .page-subtitle {
   opacity: 0.75;
   font-size: 0.95rem;
+}
+
+/* Chat Tab */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+  min-height: 420px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-faint);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chat-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.chat-empty {
+  margin: auto;
+  text-align: center;
+  opacity: 0.7;
+  max-width: 340px;
+  font-size: 0.95rem;
+}
+
+.bubble-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.bubble-row.user {
+  align-items: flex-end;
+}
+
+.bubble-row.agent {
+  align-items: flex-start;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 0.65rem 0.95rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  border: 1px solid var(--color-border-faint);
+}
+
+.bubble.user {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  border-bottom-right-radius: 4px;
+}
+
+.bubble.agent {
+  background-color: var(--color-agent-tint);
+  color: var(--color-ink);
+  border-bottom-left-radius: 4px;
+}
+
+.bubble-meta {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-top: 0.25rem;
+}
+
+.chat-composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--color-border-faint);
+  background-color: var(--color-surface);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-faint);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.chat-input:focus {
+  outline: 2px solid var(--color-trust-green);
+  outline-offset: -1px;
+}
+
+.btn-primary {
+  background-color: var(--color-trust-green);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Inline Review Card (03-theme-design.md §6: dashed border) */
+.review-card {
+  max-width: 82%;
+  background-color: var(--color-surface);
+  border: 2px dashed var(--color-accent-marigold);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.review-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.review-card-body {
+  font-size: 0.9rem;
+}
+
+.review-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.review-edit-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.review-edit-input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border-faint);
+  border-radius: 6px;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+}
+
+/* Udhaar Cards (03-theme-design.md §6) */
+.udhaar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.udhaar-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-faint);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.udhaar-person {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.udhaar-source {
+  font-size: 0.82rem;
+  opacity: 0.7;
+  margin-top: 0.25rem;
+}
+
+.udhaar-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.udhaar-amount {
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.udhaar-amount.lent {
+  color: var(--color-trust-green);
+}
+
+.udhaar-amount.borrowed {
+  color: var(--color-caution-terracotta);
+}
+
+.udhaar-direction {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.udhaar-direction.lent {
+  color: var(--color-trust-green);
+}
+
+.udhaar-direction.borrowed {
+  color: var(--color-caution-terracotta);
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--color-border-faint);
+  color: var(--color-ink);
+}
+
+.status-pill.confirmed,
+.status-pill.settled {
+  background-color: var(--color-agent-tint);
+  color: var(--color-trust-green);
+  font-weight: 600;
 }
